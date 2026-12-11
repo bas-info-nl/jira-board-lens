@@ -1,6 +1,6 @@
 /* Jira Board Lens. Everything is prefixed jbl- to stay out of Jira's way. */
 
-.jbl-overlay {
+.jbl-overlay, .jbl-modal-backdrop {
   --jbl-bg: #f4f5f7;
   --jbl-surface: #ffffff;
   --jbl-text: #172b4d;
@@ -12,6 +12,9 @@
   --jbl-stale: #c9372c;
   --jbl-stale-bg: #ffeceb;
   --jbl-flag: #c9372c;
+  --jbl-accent: #0c66e4;
+}
+.jbl-overlay {
   position: fixed;
   inset: 0;
   z-index: 2147483000;
@@ -21,7 +24,9 @@
   color: var(--jbl-text);
   font: 13px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
 }
-html[data-color-mode="dark"] .jbl-overlay {
+html[data-color-mode="dark"] .jbl-overlay,
+html[data-color-mode="dark"] .jbl-modal-backdrop {
+  --jbl-accent: #579dff;
   --jbl-bg: #161a1d;
   --jbl-surface: #22272b;
   --jbl-text: #dee4ea;
@@ -41,7 +46,55 @@ html.jbl-open { overflow: hidden; }
   background: var(--jbl-surface);
   flex-wrap: wrap;
 }
-.jbl-title { font-size: 15px; font-weight: 600; margin-right: auto; display: flex; align-items: baseline; gap: 10px; }
+.jbl-title { font-size: 15px; font-weight: 600; margin-right: auto; min-width: 0; }
+.jbl-title-line { display: flex; align-items: baseline; gap: 10px; }
+.jbl-goal {
+  font-size: 12px; font-weight: 400; color: var(--jbl-text); margin-top: 2px; max-width: 560px;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.jbl-goal-label {
+  font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: var(--jbl-muted); margin-right: 6px;
+}
+
+/* Sprint progress in the title bar; click it for the burndown. */
+.jbl-progress {
+  display: flex; align-items: center; gap: 10px; padding: 3px 8px; font: inherit; font-size: 12px; text-align: left;
+  color: var(--jbl-text); background: transparent; border: 1px solid transparent; border-radius: 6px; cursor: pointer;
+}
+.jbl-progress:hover, .jbl-progress-on { border-color: var(--jbl-border); background: var(--jbl-bg); }
+.jbl-progress-text { line-height: 1.35; font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+/* Burndown panel. */
+.jbl-burndown { padding: 10px 16px 12px; border-bottom: 1px solid var(--jbl-border); background: var(--jbl-surface); }
+.jbl-burndown-head { display: flex; align-items: center; gap: 12px; margin-bottom: 6px; flex-wrap: wrap; }
+.jbl-burndown-title { font-weight: 600; }
+.jbl-legend { display: flex; gap: 12px; font-size: 12px; color: var(--jbl-muted); }
+.jbl-legend-item { display: inline-flex; align-items: center; gap: 5px; }
+.jbl-swatch { width: 14px; height: 0; border-top: 2px solid var(--jbl-accent); }
+.jbl-swatch-ideal { border-top: 2px dashed var(--jbl-muted); }
+.jbl-chart-wrap { position: relative; width: max-content; }
+.jbl-chart, .jbl-spark { display: block; overflow: visible; }
+.jbl-grid { stroke: var(--jbl-border); stroke-width: 1; }
+.jbl-axis { fill: var(--jbl-muted); font-size: 10px; font-variant-numeric: tabular-nums; }
+.jbl-today { stroke: var(--jbl-muted); stroke-width: 1; stroke-dasharray: 2 3; }
+.jbl-ideal { stroke: var(--jbl-muted); stroke-width: 1.5; stroke-dasharray: 4 4; fill: none; }
+.jbl-actual { stroke: var(--jbl-accent); stroke-width: 2; fill: none; stroke-linejoin: round; stroke-linecap: round; }
+.jbl-actual-dot { fill: var(--jbl-accent); stroke: var(--jbl-surface); stroke-width: 2; }
+.jbl-cross { stroke: var(--jbl-text); stroke-width: 1; opacity: .35; pointer-events: none; }
+.jbl-tip {
+  position: absolute; pointer-events: none; padding: 6px 8px; border-radius: 6px; font-size: 12px; white-space: nowrap;
+  background: var(--jbl-surface); border: 1px solid var(--jbl-border); box-shadow: 0 4px 12px rgba(9, 30, 66, .15);
+  font-variant-numeric: tabular-nums;
+}
+.jbl-tip-date { font-weight: 600; margin-bottom: 2px; }
+.jbl-caveat { font-size: 11px; color: var(--jbl-muted); margin-top: 4px; max-width: 640px; }
+
+/* Drag and drop. */
+.jbl-dragging { opacity: .4; }
+.jbl-drag-active .jbl-col { border-radius: 8px; outline: 2px dashed transparent; outline-offset: -2px; transition: background .1s; }
+.jbl-drag-active .jbl-col.jbl-drop-ok { outline-color: var(--jbl-border); }
+.jbl-drag-active .jbl-col.jbl-drop-over { outline-color: var(--jbl-accent); background: rgba(12, 102, 228, .06); }
+.jbl-drag-active .jbl-col.jbl-drop-no { opacity: .45; }
 .jbl-scope { font-size: 12px; font-weight: 400; color: var(--jbl-muted); }
 .jbl-chips { display: flex; gap: 6px; flex-wrap: wrap; }
 .jbl-chip {
@@ -87,6 +140,7 @@ html.jbl-open { overflow: hidden; }
 .jbl-card.jbl-done { opacity: .6; }
 .jbl-card-top { display: flex; align-items: center; gap: 6px; margin-bottom: 3px; }
 .jbl-key { font-size: 11px; font-weight: 600; color: var(--jbl-muted) !important; text-decoration: none; margin-right: auto; }
+.jbl-type { width: 16px; height: 16px; flex: none; }
 .jbl-key:hover { text-decoration: underline; }
 .jbl-flag { color: var(--jbl-flag); }
 .jbl-avatar {
@@ -96,6 +150,58 @@ html.jbl-open { overflow: hidden; }
 .jbl-summary {
   display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
 }
+.jbl-summary-full { display: block; }
+.jbl-muted { color: var(--jbl-muted); }
+
+/* Focus: one opened issue at a time, the rest fades back. */
+.jbl-card, .jbl-sub { cursor: pointer; }
+.jbl-card:focus-visible, .jbl-sub:focus-visible { outline: 2px solid var(--jbl-accent); outline-offset: 1px; }
+.jbl-card.jbl-focused, .jbl-sub.jbl-focused { box-shadow: 0 0 0 2px var(--jbl-accent); cursor: default; }
+.jbl-has-focus .jbl-card:not(.jbl-focused):not(:has(.jbl-focused)) { opacity: .5; }
+.jbl-details { margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--jbl-border); cursor: default; }
+.jbl-meta { font-size: 12px; color: var(--jbl-muted); margin-bottom: 6px; }
+.jbl-move { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; font-size: 12px; }
+.jbl-move-btn { font-size: 12px; padding: 2px 8px; }
+.jbl-move-btn:disabled { opacity: .4; cursor: not-allowed; }
+.jbl-note { font-size: 12px; margin-top: 6px; color: var(--jbl-ok); }
+.jbl-note:empty { display: none; }
+.jbl-note-error { color: var(--jbl-stale); }
+
+/* Sub-tasks folded into their parent card. */
+.jbl-subs { margin-top: 6px; }
+.jbl-sub-toggle {
+  font: inherit; font-size: 11px; color: var(--jbl-muted); background: none; border: none; padding: 2px 0; cursor: pointer;
+}
+.jbl-sub-toggle:hover { color: var(--jbl-text); }
+.jbl-sub-hits { margin-left: 6px; font-weight: 700; color: var(--jbl-accent); }
+.jbl-sub {
+  margin-top: 4px; padding: 5px 7px; border-radius: 4px; background: var(--jbl-bg);
+  border-left: 3px solid transparent; font-size: 12px;
+}
+.jbl-sub-warn { border-left-color: var(--jbl-warn); }
+.jbl-sub-stale { border-left-color: var(--jbl-stale); }
+.jbl-sub-done { opacity: .6; }
+.jbl-sub .jbl-key { margin-right: 0; }
+.jbl-status {
+  margin-right: auto; font-size: 10px; text-transform: uppercase; letter-spacing: .03em; color: var(--jbl-muted);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 110px;
+}
+
+/* Fix version prompt. */
+.jbl-modal-backdrop {
+  position: fixed; inset: 0; z-index: 2147483001; display: flex; align-items: center; justify-content: center;
+  background: rgba(9, 30, 66, .45); color: var(--jbl-text);
+  font: 13px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+.jbl-modal {
+  background: var(--jbl-surface); border-radius: 8px; padding: 16px 20px; width: 360px; max-width: 90vw;
+  box-shadow: 0 8px 24px rgba(9, 30, 66, .3);
+}
+.jbl-modal p { margin: 8px 0; }
+.jbl-modal .jbl-select { width: 100%; }
+.jbl-modal-title { font-size: 15px; font-weight: 600; }
+.jbl-modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }
+.jbl-btn-primary { background: var(--jbl-accent); border-color: var(--jbl-accent); color: #fff; }
 
 /* Age pill, used in the focus view and as a badge on the real board. */
 .jbl-age, .jbl-badge {
@@ -116,3 +222,17 @@ html.jbl-open { overflow: hidden; }
   box-shadow: 0 4px 12px rgba(9, 30, 66, .25);
 }
 .jbl-fab:hover { background: #0055cc; }
+
+/* Lens tab, cloned from one of Jira's tabs and placed next to "Active sprints". */
+.jbl-tab { cursor: pointer; }
+.jbl-tab-on { box-shadow: inset 0 -2px 0 #0c66e4; }
+.jbl-tab-on, .jbl-tab-on * { color: #0c66e4 !important; }
+html[data-color-mode="dark"] .jbl-tab-on { box-shadow: inset 0 -2px 0 #579dff; }
+html[data-color-mode="dark"] .jbl-tab-on, html[data-color-mode="dark"] .jbl-tab-on * { color: #579dff !important; }
+
+/* Docked below the tab bar instead of covering the window. */
+.jbl-overlay.jbl-docked { z-index: 250; border-top: 1px solid var(--jbl-border); }
+/* Jira's own board tab stops looking selected while the lens is open (best effort: Jira's markup changes). */
+.jbl-tab-muted, .jbl-tab-muted * { box-shadow: none !important; color: var(--ds-text-subtle, #44546f) !important; }
+.jbl-tab-muted::after, .jbl-tab-muted *::after, .jbl-tab-muted::before, .jbl-tab-muted *::before { opacity: 0 !important; }
+.jbl-tab-muted svg, .jbl-tab-muted svg * { color: inherit !important; }

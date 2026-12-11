@@ -2,7 +2,14 @@
 
 A small Chrome extension for Jira Cloud boards:
 
-- **Focus view** (the blue **Lens** button, or Alt+Shift+L): a decluttered full-screen board with only key, summary, assignee initials and age. Stats at the top (in progress, stale, aging, flagged, median age), filters per assignee, and sorting by board order or oldest first. Esc closes it.
+- **Focus view** (the **Lens** tab next to *Active sprints*, or Alt+Shift+L): a decluttered full-screen board with the same columns as the board, showing only issue type, key, summary, assignee initials and age. Stats at the top (in progress, stale, aging, flagged, median age), filters per assignee, and sorting by board order or oldest first.
+  - **Sub-tasks** are folded into their parent card ("▸ 3 sub-tasks · 1 done"); click to expand them.
+  - **Sprint goal and progress** (scrum boards) in the title bar: day of the sprint, share of time used, and share of work done. Click it for a **burndown chart**. It uses the board's estimation field, else Story Points, else original estimate in hours, else issue count. It is computed from the sprint's current issues and the day each reached done, so scope changes during the sprint are not shown the way Jira's own burndown report shows them.
+  - **Focus an issue** by clicking its card (or a sub-task). That closes any other opened issue, shows its details and lets you move it to another column. Columns without a workflow transition from the current status are greyed out.
+  - **Drag and drop** a card or sub-task onto another column to move it. Columns it can't move to fade out while you drag.
+  - **Moving a story or bug to done** asks which fix version to add it to. Leave it empty for none. The fix version is set before the move, because many workflows make Done issues read-only.
+  - Esc closes the prompt, then the focused issue, then the lens.
+  - The lens opens in the board area below the project tabs. Clicking any other tab closes it. If the extension can't find the *Active sprints* / *Board* tab (for example in an older Jira layout or another language), it shows a floating **Lens** button instead and the lens covers the whole window.
 - **Age badges** next to issue keys on the normal board, colored green, orange or red.
 
 Age is the time since an issue entered its current status *category* (To Do / In Progress / Done), from Jira's `statuscategorychangedate`. Only In Progress items get the orange or red marking. A switch between two In Progress statuses (e.g. In Progress → Review) does not reset the age.
@@ -28,3 +35,7 @@ Temporary add-ons are removed when Firefox restarts. To keep it installed, sign 
 ## Options
 
 Open the extension's options (Chrome: right-click the icon → Options; Firefox: about:addons → Jira Board Lens → Options) to set the aging and stale thresholds and turn off the done columns or board badges.
+
+## License
+
+CC0 1.0 Universal. See [LICENSE](LICENSE).
