@@ -1,0 +1,24 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Jira Board Lens — Options</title>
+  <style>
+    body { font: 14px/1.5 -apple-system, BlinkMacSystemFont, sans-serif; margin: 24px; max-width: 460px; color: #172b4d; }
+    label { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 0; border-bottom: 1px solid #eee; }
+    input[type=number] { width: 64px; }
+    .hint { color: #626f86; font-size: 12px; }
+    #saved { color: #1f845a; font-size: 12px; height: 18px; }
+  </style>
+</head>
+<body>
+  <h2>Jira Board Lens</h2>
+  <label>Mark in-progress items as aging after (days) <input type="number" id="warnDays" min="1" max="365"></label>
+  <label>Mark in-progress items as stale after (days) <input type="number" id="staleDays" min="1" max="365"></label>
+  <label>Show done columns in the focus view <input type="checkbox" id="showDone"></label>
+  <label>Show age badges on the normal board <input type="checkbox" id="decorateBoard"></label>
+  <p class="hint">Age is the time since an issue entered its current status category (To Do / In Progress / Done).</p>
+  <div id="saved"></div>
+  <script src="options.js"></script>
+</body>
+</html>

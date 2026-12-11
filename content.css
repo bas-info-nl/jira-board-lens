@@ -1,0 +1,118 @@
+/* Jira Board Lens. Everything is prefixed jbl- to stay out of Jira's way. */
+
+.jbl-overlay {
+  --jbl-bg: #f4f5f7;
+  --jbl-surface: #ffffff;
+  --jbl-text: #172b4d;
+  --jbl-muted: #626f86;
+  --jbl-border: #dcdfe4;
+  --jbl-ok: #1f845a;
+  --jbl-warn: #b65c02;
+  --jbl-warn-bg: #fff4e5;
+  --jbl-stale: #c9372c;
+  --jbl-stale-bg: #ffeceb;
+  --jbl-flag: #c9372c;
+  position: fixed;
+  inset: 0;
+  z-index: 2147483000;
+  display: flex;
+  flex-direction: column;
+  background: var(--jbl-bg);
+  color: var(--jbl-text);
+  font: 13px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+html[data-color-mode="dark"] .jbl-overlay {
+  --jbl-bg: #161a1d;
+  --jbl-surface: #22272b;
+  --jbl-text: #dee4ea;
+  --jbl-muted: #9fadbc;
+  --jbl-border: #38414a;
+  --jbl-warn-bg: #3a2a14;
+  --jbl-stale-bg: #42221f;
+}
+html.jbl-open { overflow: hidden; }
+
+.jbl-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--jbl-border);
+  background: var(--jbl-surface);
+  flex-wrap: wrap;
+}
+.jbl-title { font-size: 15px; font-weight: 600; margin-right: auto; display: flex; align-items: baseline; gap: 10px; }
+.jbl-scope { font-size: 12px; font-weight: 400; color: var(--jbl-muted); }
+.jbl-chips { display: flex; gap: 6px; flex-wrap: wrap; }
+.jbl-chip {
+  display: inline-flex; align-items: baseline; gap: 5px;
+  padding: 4px 10px; border-radius: 999px;
+  border: 1px solid var(--jbl-border); background: transparent; color: var(--jbl-muted);
+  font: inherit; cursor: pointer;
+}
+.jbl-chip-static { cursor: default; }
+.jbl-chip-value { font-weight: 700; color: var(--jbl-text); font-variant-numeric: tabular-nums; }
+.jbl-chip-on { border-color: var(--jbl-text); background: var(--jbl-bg); }
+.jbl-chip-stale .jbl-chip-value { color: var(--jbl-stale); }
+.jbl-chip-warn .jbl-chip-value { color: var(--jbl-warn); }
+.jbl-chip-flag .jbl-chip-value { color: var(--jbl-flag); }
+.jbl-select, .jbl-btn {
+  font: inherit; color: var(--jbl-text); background: var(--jbl-surface);
+  border: 1px solid var(--jbl-border); border-radius: 6px; padding: 4px 8px; cursor: pointer;
+}
+.jbl-error { padding: 16px; color: var(--jbl-stale); }
+
+.jbl-board {
+  flex: 1; display: flex; gap: 12px; padding: 12px 16px; overflow: auto; align-items: flex-start;
+}
+.jbl-col {
+  flex: 1 1 0; min-width: 220px; max-width: 360px;
+  display: flex; flex-direction: column; max-height: 100%;
+}
+.jbl-col-collapsed { flex: 0 0 160px; min-width: 160px; }
+.jbl-col-head {
+  display: flex; justify-content: space-between; padding: 4px 4px 8px;
+  font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: var(--jbl-muted);
+}
+.jbl-count { font-variant-numeric: tabular-nums; }
+.jbl-col-note { font-size: 12px; color: var(--jbl-muted); padding: 4px; }
+.jbl-cards { display: flex; flex-direction: column; gap: 6px; overflow-y: auto; padding-bottom: 8px; }
+
+.jbl-card {
+  background: var(--jbl-surface); border: 1px solid var(--jbl-border);
+  border-left: 3px solid transparent; border-radius: 6px; padding: 7px 9px;
+}
+.jbl-card.jbl-warn { border-left-color: var(--jbl-warn); }
+.jbl-card.jbl-stale { border-left-color: var(--jbl-stale); background: var(--jbl-stale-bg); }
+.jbl-card.jbl-done { opacity: .6; }
+.jbl-card-top { display: flex; align-items: center; gap: 6px; margin-bottom: 3px; }
+.jbl-key { font-size: 11px; font-weight: 600; color: var(--jbl-muted) !important; text-decoration: none; margin-right: auto; }
+.jbl-key:hover { text-decoration: underline; }
+.jbl-flag { color: var(--jbl-flag); }
+.jbl-avatar {
+  width: 20px; height: 20px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center;
+  font-size: 9px; font-weight: 700; background: var(--jbl-border); color: var(--jbl-text);
+}
+.jbl-summary {
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+}
+
+/* Age pill, used in the focus view and as a badge on the real board. */
+.jbl-age, .jbl-badge {
+  font-size: 10px; font-weight: 700; padding: 1px 6px; border-radius: 999px;
+  font-variant-numeric: tabular-nums; white-space: nowrap;
+  background: rgba(9, 30, 66, .08); color: #44546f;
+}
+.jbl-badge { margin-left: 6px; display: inline-block; vertical-align: middle; line-height: 1.5; }
+.jbl-age-ok { background: rgba(31, 132, 90, .12); color: #1f845a; }
+.jbl-age-warn { background: #fff4e5; color: #b65c02; }
+.jbl-age-stale { background: #ffeceb; color: #c9372c; }
+.jbl-age-todo, .jbl-age-done { background: rgba(9, 30, 66, .06); color: #626f86; }
+
+.jbl-fab {
+  position: fixed; right: 18px; bottom: 18px; z-index: 2147482000;
+  padding: 8px 14px; border-radius: 999px; border: none; cursor: pointer;
+  background: #0c66e4; color: #fff; font: 600 13px -apple-system, BlinkMacSystemFont, sans-serif;
+  box-shadow: 0 4px 12px rgba(9, 30, 66, .25);
+}
+.jbl-fab:hover { background: #0055cc; }

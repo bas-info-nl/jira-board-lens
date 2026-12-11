@@ -1,0 +1,26 @@
+{
+  "manifest_version": 3,
+  "name": "Jira Board Lens",
+  "version": "0.1.0",
+  "description": "A decluttered focus view and age/staleness overview for Jira Cloud boards.",
+  "permissions": ["storage"],
+  "host_permissions": ["https://*.atlassian.net/*"],
+  "content_scripts": [
+    {
+      "matches": ["https://*.atlassian.net/*"],
+      "js": ["content.js"],
+      "css": ["content.css"],
+      "run_at": "document_idle"
+    }
+  ],
+  "options_ui": {
+    "page": "options.html",
+    "open_in_tab": true
+  },
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "jira-board-lens@local",
+      "strict_min_version": "109.0"
+    }
+  }
+}
